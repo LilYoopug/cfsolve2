@@ -34,6 +34,9 @@ jobs:
           - name: linux-x86_64
             os: ubuntu-latest
             artifact: cfsolve-linux-x86_64
+          - name: linux-arm64
+            os: ubuntu-24.04-arm
+            artifact: cfsolve-linux-arm64
     steps:
       - uses: actions/checkout@v4
 
