@@ -1,0 +1,44 @@
+name: build-arm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: linux-arm64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build tools
+        run: sudo apt-get update && sudo apt-get install -y nasm cmake clang libclang-dev
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo and build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: arm64-cfsolve-v8-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            arm64-cfsolve-v8-
+
+      - name: Build release binaries
+        run: cargo build --release --locked --bin cf-solve --bin cf-server
+
+      - name: Upload Linux arm64 binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: cfsolve-linux-arm64
+          path: |
+            target/release/cf-solve
+            target/release/cf-server
+          if-no-files-found: error
